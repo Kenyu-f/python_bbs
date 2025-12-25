@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ thread.title }} - 掲示板{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-2">{{ thread.title }}</h1>
+<p class="text-muted">ジャンル: {{ thread.genre }} | 作成日時: {{ thread.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+
+<div class="card mb-4">
+    <div class="card-header">
+        メッセージ一覧
+    </div>
+    <div class="card-body">
+        {% for message in thread.messages|sort(attribute='created_at') %}
+        <div class="message" id="message-{{ message.id }}">
+            <p>{{ message.content }}</p>
+            <small class="text-muted">
+                投稿日時: {{ message.created_at.strftime('%Y-%m-%d %H:%M') }}
+            </small>
+            <div class="mt-2">
+                <span class="evaluation-btn" onclick="evaluate({{ thread.id }}, {{ message.id }}, 'good')">
+                    👍 Good (<span id="good-count-{{ message.id }}">{{ message.good }}</span>)
+                </span>
+                <span class="ms-3 evaluation-btn" onclick="evaluate({{ thread.id }}, {{ message.id }}, 'bad')">
+                    👎 Bad (<span id="bad-count-{{ message.id }}">{{ message.bad }}</span>)
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        新しいメッセージを投稿
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('post_message', thread_id=thread.id) }}">
+            <div class="mb-3">
+                <textarea class="form-control" name="message" rows="5" required placeholder="メッセージを入力"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">投稿</button>
+        </form>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">&laquo; スレッド一覧に戻る</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function evaluate(threadId, messageId, evaluation) {
+        try {
+            const response = await fetch(`/evaluate/${threadId}/${messageId}/${evaluation}`, {
+                method: 'POST',
+            });
+            if (response.ok) {
+                const data = await response.json();
+                document.getElementById(`good-count-${messageId}`).textContent = data.good;
+                document.getElementById(`bad-count-${messageId}`).textContent = data.bad;
+            } else {
+                console.error('評価の更新に失敗しました。');
+            }
+        } catch (error) {
+            console.error('エラー:', error);
+        }
+    }
+</script>
+{% endblock %}

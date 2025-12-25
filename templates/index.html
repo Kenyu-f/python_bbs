@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}スレッド一覧 - 掲示板{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2">スレッド一覧</h1>
+    <a href="{{ url_for('create_thread') }}" class="btn btn-primary">新しいスレッドを作成</a>
+</div>
+
+<div class="mb-3">
+    <form method="GET" action="{{ url_for('index') }}" class="d-flex">
+        <select name="genre" class="form-select me-2" onchange="this.form.submit()">
+            <option value="all" {% if not selected_genre or selected_genre == 'all' %}selected{% endif %}>すべてのジャンル</option>
+            {% for genre in genres %}
+            <option value="{{ genre }}" {% if selected_genre == genre %}selected{% endif %}>{{ genre }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+
+{% if threads %}
+    {% for thread in threads|sort(attribute='created_at', reverse=True) %}
+    <div class="card thread-card">
+        <div class="card-body">
+            <h5 class="card-title"><a href="{{ url_for('thread_detail', thread_id=thread.id) }}">{{ thread.title }}</a></h5>
+            <h6 class="card-subtitle mb-2 text-muted">ジャンル: {{ thread.genre }}</h6>
+            <p class="card-text">
+                <small class="text-muted">
+                    作成日時: {{ thread.created_at.strftime('%Y-%m-%d %H:%M') }} |
+                    メッセージ数: {{ thread.messages|length }}
+                </small>
+            </p>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="alert alert-info" role="alert">
+  表示するスレッドがありません。
+</div>
+{% endif %}
+
+{% endblock %}

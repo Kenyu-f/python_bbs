@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}新しいスレッドを作成 - 掲示板{% endblock %}
+
+{% block content %}
+<h1 class="h2 mb-4">新しいスレッドを作成</h1>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('create_thread') }}">
+            <div class="mb-3">
+                <label for="title" class="form-label">スレッドタイトル</label>
+                <input type="text" class="form-control" id="title" name="title" required>
+            </div>
+            <div class="mb-3">
+                <label for="genre" class="form-label">ジャンル</label>
+                <input type="text" class="form-control" id="genre" name="genre" required>
+            </div>
+            <div class="mb-3">
+                <label for="message" class="form-label">最初のメッセージ</label>
+                <textarea class="form-control" id="message" name="message" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">作成</button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">キャンセル</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
